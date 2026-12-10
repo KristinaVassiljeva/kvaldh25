@@ -33,6 +33,16 @@
 
     <br><br>
 
+    <label for="limit">Tulemuste arv:</label>
+
+    <select id="limit">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50" selected>50</option>
+    </select>
+
+    <br><br>
+
     <button onclick="searchActors()">Otsi</button>
 
     <div id="results">
@@ -43,6 +53,7 @@
     async function searchActors() {
         const country = document.getElementById("country").value;
         const gender = document.getElementById("gender").value;
+        const limit = document.getElementById("limit").value;
         const results = document.getElementById("results");
 
         results.innerHTML = "<p>Laadin andmeid...</p>";
@@ -62,7 +73,7 @@
                     bd:serviceParam wikibase:language "et,en".
                 }
             }
-            LIMIT 50
+            LIMIT ${limit}
         `;
 
         const url = "https://query.wikidata.org/sparql?query="
