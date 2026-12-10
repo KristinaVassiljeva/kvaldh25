@@ -21,6 +21,18 @@
         <option value="Q36">Poola</option>
     </select>
 
+    <br><br>
+
+    <label for="gender">Vali sugu:</label>
+
+    <select id="gender">
+        <option value="all">Kõik</option>
+        <option value="Q6581097">Mees</option>
+        <option value="Q6581072">Naine</option>
+    </select>
+
+    <br><br>
+
     <button onclick="searchActors()">Otsi</button>
 
     <div id="results">
@@ -30,15 +42,21 @@
     <script>
     async function searchActors() {
         const country = document.getElementById("country").value;
+        const gender = document.getElementById("gender").value;
         const results = document.getElementById("results");
 
         results.innerHTML = "<p>Laadin andmeid...</p>";
+
+        const genderFilter = gender === "all"
+            ? ""
+            : `?item wdt:P21 wd:${gender}.`;
 
         const query = `
             SELECT ?item ?itemLabel
             WHERE {
                 ?item wdt:P27 wd:${country}.
                 ?item wdt:P106 wd:Q33999.
+                ${genderFilter}
 
                 SERVICE wikibase:label {
                     bd:serviceParam wikibase:language "et,en".
