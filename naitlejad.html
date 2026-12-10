@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eesti ja teiste riikide näitlejad</title>
+</head>
+<body>
+
+    <h1>Eesti ja teiste riikide näitlejad</h1>
+
+    <p>Lehel saab uurida erinevate riikide näitlejaid Wikidata andmete põhjal.</p>
+
+    <h2>Näitlejate otsing</h2>
+
+    <label for="country">Vali riik:</label>
+
+    <select id="country">
+        <option value="Q191">Eesti</option>
+        <option value="Q36">Poola</option>
+    </select>
+
+    <button onclick="searchActors()">Otsi</button>
+
+    <div id="results">
+        <p>Siia ilmuvad päringu tulemused.</p>
+    </div>
+
+    <script>
+    async function searchActors() {
+        const country = document.getElementById("country").value;
+        const results = document.getElementById("results");
+
+        results.innerHTML = "<p>Laadin andmeid...</p>";
+
+        const query = `
+            SELECT ?item ?itemLabel
+            WHERE {
+                ?item wdt:P27 wd:${country}.
+                ?item wdt:P106 wd:Q33999.
+
+                SERVICE wikibase:label {
+                    bd:serviceParam wikibase:language "et,en".
+                }
+            }
+            LIMIT 50
+        `;
+
+        const url = "https://query.wikidata.org/sparql?query="
+            + encodeURIComponent(query)
+            + "&format=json";
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            results.innerHTML = "<ul>";
+
+            data.results.bindings.forEach(actor => {
+                results.innerHTML +=
+                    `<li>${actor.itemLabel.value}</li>`;
+            });
+
+            results.innerHTML += "</ul>";
+        } catch (error) {
+            results.innerHTML = "<p>Andmete laadimine ebaõnnestus.</p>";
+        }
+    }
+    </script>
+
+</body>
+</html>
