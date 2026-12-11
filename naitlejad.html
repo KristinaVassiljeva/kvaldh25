@@ -4,13 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eesti ja teiste riikide näitlejad</title>
+    <title>Eesti ja Poola näitlejad</title>
 </head>
 <body>
 
-    <h1>Eesti ja teiste riikide näitlejad</h1>
+    <h1>Eesti ja Poola näitlejad</h1>
 
-    <p>Lehel saab uurida erinevate riikide näitlejaid Wikidata andmete põhjal.</p>
+    <h2>Projekti kirjeldus</h2>
+
+    <p>
+        Selle veebilehe eesmärk on uurida Eesti ja Poola näitlejaid
+        Wikidata andmete põhjal. Kasutaja saab valida riigi, soo ja
+        otsingutulemuste arvu. Andmed saadakse otse Wikidatast
+        SPARQL-päringu abil.
+    </p>
 
     <h2>Näitlejate otsing</h2>
 
@@ -82,22 +89,33 @@
 
         try {
             const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Päring ebaõnnestus");
+            }
+
             const data = await response.json();
 
-            results.innerHTML = "<ul>";
+            if (data.results.bindings.length === 0) {
+                results.innerHTML = "<p>Tulemusi ei leitud.</p>";
+                return;
+            }
+
+            results.innerHTML = "<ol>";
 
             data.results.bindings.forEach(actor => {
-                results.innerHTML +=
-                    `<li>${actor.itemLabel.value}</li>`;
+                const name = actor.itemLabel.value;
+                results.innerHTML += `<li>${name}</li>`;
             });
 
-            results.innerHTML += "</ul>";
+            results.innerHTML += "</ol>";
+
         } catch (error) {
-            results.innerHTML = "<p>Andmete laadimine ebaõnnestus.</p>";
+            results.innerHTML =
+                "<p>Andmete laadimine ebaõnnestus. Proovi uuesti.</p>";
         }
     }
     </script>
 
 </body>
 </html>
-
